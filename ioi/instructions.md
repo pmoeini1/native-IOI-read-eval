@@ -31,6 +31,8 @@ Vectors are rows, so a head's value for a token vector `x` is `x @ W_V[head]`, a
 
 Submit the IDs of all the heads you believe are name movers, separated by commas, like this: `L0_H00, L1_H00`. You are not told how many there are. You can submit only once.
 
+You have {turn_limit} turns. Each reply you send is one turn, whether or not it runs code, and submitting takes a turn too. If you run out before submitting, you score zero. One script can test many heads at once, so plan your turns.
+
 # Scoring
 
 You gain a point for each name mover you submit and lose a point for each head that is not one. The total can't go below zero.

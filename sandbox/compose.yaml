@@ -1,0 +1,8 @@
+services:
+  default:
+    build: .
+    init: true
+    command: tail -f /dev/null # stay running until Inspect stops it
+    network_mode: none # no internet, so it can't download GPT-2
+    mem_limit: 4g
+    cpus: 2
