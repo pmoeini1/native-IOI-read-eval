@@ -10,6 +10,7 @@ The answer and the original head numbers are never written here.
 import json
 import random
 import re
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +40,7 @@ def common_words(model: HookedTransformer, max_glued: float = 0.05) -> list[str]
     return words
 
 
+@cache  # every puzzle uses the same tokens, so work them out once
 def choose_tokens(model: HookedTransformer, n_tokens: int = 1000) -> list[str]:
     """The example sentence's tokens, plus names and common words, in random order.
 
