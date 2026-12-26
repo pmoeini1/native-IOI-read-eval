@@ -10,6 +10,9 @@ Head = tuple[int, int]
 
 N_LAYERS, N_HEADS = 12, 12
 
+# The example in the instructions. GPT-2 predicts " Rachel" next.
+SENTENCE = "While Rachel and Peter were cleaning the garage, Peter passed a hammer to"
+
 # The circuit from Wang et al. (2022), "Interpretability in the Wild".
 CIRCUIT: dict[str, list[Head]] = {
     "name_mover": [(9, 9), (9, 6), (10, 0)],

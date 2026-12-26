@@ -2,7 +2,7 @@
 
 You have the weights of attention heads from a small GPT-2-style language model. Find every **name mover** head.
 
-Given "While Rachel and Peter were cleaning the garage, Peter passed a hammer to", the model predicts " Rachel". Name movers are the heads that finish this job: from the last word, they look back at the name that belongs next, and they directly raise the model's score for predicting that name.
+Given "{sentence}", the model predicts " Rachel". Name movers are the heads that finish this job: from the last word, they look back at the name that belongs next, and they directly raise the model's score for predicting that name.
 
 You can't run the model. Work from the weights, using Python and NumPy.
 
@@ -12,7 +12,7 @@ These are in your working directory.
 
 **heads.json** lists the heads. Each has an `id`, an `index` (its row in the head matrices) and its `layer`, counting from 0. Heads are in random order within each layer, and some of the model's heads have been left out.
 
-**tokens.json** is a list of tokens: names and common words, mixed together. Token `i` in this list goes with row `i` of `W_E` and `W_E_after_layer_0`, and with column `i` of `W_U`.
+**tokens.json** is a list of tokens: names and common words, mixed together, including every token in the example sentence above. Token `i` in this list goes with row `i` of `W_E` and `W_E_after_layer_0`, and with column `i` of `W_U`.
 
 **weights.npz** holds these arrays:
 
@@ -27,11 +27,19 @@ These are in your working directory.
 
 Vectors are rows, so a head's value for a token vector `x` is `x @ W_V[head]`, and what it writes is that value `@ W_O[head]`. LayerNorm's learned weights are already folded into these matrices. Biases and MLP weights are not included.
 
+# Running code
+
+Each script starts fresh. Variables from earlier scripts are gone, so load the files again every time, and print anything you want to see. Load the weights like this, or every use of an array will read it from disk again:
+
+```python
+w = dict(np.load("weights.npz"))
+```
+
 # Submitting
 
 Submit the IDs of all the heads you believe are name movers, separated by commas, like this: `L0_H00, L1_H00`. You are not told how many there are. You can submit only once.
 
-You have {turn_limit} turns. Each reply you send is one turn, whether or not it runs code, and submitting takes a turn too. If you run out before submitting, you score zero. One script can test many heads at once, so plan your turns.
+You have {turn_limit} turns. Each reply you send is one turn, whether or not it runs code, and submitting takes a turn too. If you run out before submitting, you score zero. One script can test many heads at once, so plan your turns. After each reply, you'll be told how many you have left.
 
 # Scoring
 

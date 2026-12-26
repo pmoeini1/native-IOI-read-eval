@@ -17,17 +17,38 @@ import torch
 from transformer_lens import HookedTransformer
 
 from ioi.names import NAMES
-from ioi.puzzle import Puzzle
+from ioi.puzzle import SENTENCE, Puzzle
+
+
+def common_words(model: HookedTransformer, max_glued: float = 0.05) -> list[str]:
+    """Common tokens that are whole words, not pieces like " signific".
+
+    A piece is usually followed by more letters (" signific" + "ant"), and a whole
+    word by a space or punctuation. So we ask GPT-2 what it expects next.
+    """
+    vocab = [model.to_string([i]) for i in range(model.cfg.d_vocab)]
+    # GPT-2 gives low IDs to common pieces of text.
+    ids = [i for i in range(10_000) if re.fullmatch(r" [a-z]{3,}", vocab[i])]
+    is_glued = torch.tensor([bool(re.match(r"[a-zA-Z]", text)) for text in vocab])
+    words = []
+    for start in range(0, len(ids), 400):
+        batch = torch.tensor(ids[start : start + 400])
+        tokens = torch.stack([torch.full_like(batch, model.tokenizer.bos_token_id), batch], dim=1)
+        chance_glued = model(tokens)[:, -1].softmax(-1)[:, is_glued].sum(-1)
+        words += [vocab[i] for i, chance in zip(batch.tolist(), chance_glued) if chance < max_glued]
+    return words
 
 
 def choose_tokens(model: HookedTransformer, n_tokens: int = 1000) -> list[str]:
-    """Names mixed with common words, in random order, so names don't stand out as a hint."""
+    """The example sentence's tokens, plus names and common words, in random order.
+
+    Mixing them means names don't stand out as a hint.
+    """
     names = [" " + name for name in NAMES]
-    # GPT-2 gives low IDs to common pieces of text. Keep whole lowercase words.
-    common = [model.to_string([i]) for i in range(10_000)]
-    words = [text for text in common if re.fullmatch(r" [a-z]{3,}", text)]
+    needed = list(dict.fromkeys(names + model.to_str_tokens(SENTENCE, prepend_bos=False)))
+    words = [word for word in common_words(model) if word not in needed]
     rng = random.Random(0)
-    tokens = names + rng.sample(words, n_tokens - len(names))
+    tokens = needed + rng.sample(words, n_tokens - len(needed))
     rng.shuffle(tokens)
     return tokens
 
