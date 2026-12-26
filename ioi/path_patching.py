@@ -10,6 +10,8 @@ from functools import partial
 import torch
 from transformer_lens import ActivationCache, HookedTransformer
 
+from ioi.dataset import IOIPrompt
+from ioi.metrics import name_ids
 from ioi.patching import Head
 
 
@@ -49,3 +51,43 @@ def run_with_broken_heads(
         hooks.append((f"blocks.{layer}.attn.hook_z", hook))
     with model.hooks(fwd_hooks=hooks):
         return model.run_with_cache(texts, names_filter=lambda name: name.endswith("hook_z"))
+
+
+# Part B: the path from each head straight to the final answer.
+
+PATH_CACHE = ("hook_z", "hook_resid_pre", "hook_attn_out")
+
+
+def direct_path_effects(
+    model: HookedTransformer,
+    prompts: list[IOIPrompt],
+) -> torch.Tensor:
+    """Logit difference after breaking each head with all others frozen.
+
+    Same result as run_with_broken_heads(..., freeze=True) for one head at a
+    time, but much faster. Frozen heads can't react, and MLPs handle each
+    position separately, so only the last position needs recomputing.
+    Returns [prompt, layer, head]. Prompts must be equal length.
+    """
+    _, clean = model.run_with_cache(
+        [p.text for p in prompts], names_filter=lambda name: name.endswith(PATH_CACHE)
+    )
+    corrupted = head_outputs(model, [p.corrupted for p in prompts])
+    io_ids, s_ids = name_ids(model, prompts)
+
+    results = []
+    for broken_layer in range(model.cfg.n_layers):
+        name = f"blocks.{broken_layer}.attn.hook_z"
+        change = corrupted[name][:, -1] - clean[name][:, -1]  # [prompt, head, d_head]
+        change = torch.einsum("phd,hdm->phm", change, model.W_O[broken_layer])
+
+        # One copy of the residual stream per broken head: [prompt, head, d_model]
+        resid = clean[f"blocks.{broken_layer}.hook_resid_pre"][:, -1:] + change.contiguous()
+        for layer in range(broken_layer, model.cfg.n_layers):
+            block = model.blocks[layer]
+            resid = resid + clean[f"blocks.{layer}.hook_attn_out"][:, -1:]  # frozen heads
+            resid = resid + block.mlp(block.ln2(resid))  # the MLP reacts
+        logits = model.unembed(model.ln_final(resid))  # [prompt, head, vocab]
+        rows = torch.arange(len(prompts))
+        results.append(logits[rows, :, io_ids] - logits[rows, :, s_ids])
+    return torch.stack(results, dim=1)
