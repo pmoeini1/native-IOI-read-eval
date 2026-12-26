@@ -16,13 +16,13 @@ import numpy as np
 import torch
 from transformer_lens import HookedTransformer
 
-from ioi.dataset import MORE_NAMES, NAMES
+from ioi.names import NAMES
 from ioi.puzzle import Puzzle
 
 
 def choose_tokens(model: HookedTransformer, n_tokens: int = 1000) -> list[str]:
     """Names mixed with common words, in random order, so names don't stand out as a hint."""
-    names = [" " + name for name in dict.fromkeys(NAMES + MORE_NAMES)]
+    names = [" " + name for name in NAMES]
     # GPT-2 gives low IDs to common pieces of text. Keep whole lowercase words.
     common = [model.to_string([i]) for i in range(10_000)]
     words = [text for text in common if re.fullmatch(r" [a-z]{3,}", text)]
@@ -41,6 +41,7 @@ def vectors_after_layer_0(model: HookedTransformer, token_ids: torch.Tensor) -> 
     tokens = torch.stack([start, token_ids], dim=1)
     _, cache = model.run_with_cache(tokens, names_filter="blocks.0.hook_resid_post")
     return cache["blocks.0.hook_resid_post"][:, -1]
+
 
 def export_puzzle(model: HookedTransformer, puzzle: Puzzle, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)

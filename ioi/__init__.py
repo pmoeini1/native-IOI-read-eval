@@ -1,1 +1,1 @@
-"""Loading GPT-2 small and running simple IOI checks for the eval."""
+"""Building puzzles from GPT-2 small's attention heads for the eval."""
