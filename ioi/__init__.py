@@ -1,1 +1,1 @@
-"""Reproducing the indirect object identification (IOI) circuit in GPT-2 small."""
+"""Loading GPT-2 small and running simple IOI checks for the eval."""
