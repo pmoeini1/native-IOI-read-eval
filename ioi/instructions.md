@@ -4,6 +4,8 @@ You have the weights of attention heads from a small GPT-2-style language model.
 
 Given "{sentence}", the model predicts " Rachel". Name movers are the heads that finish this job: from the last word, they look back at the name that belongs next, and they directly raise the model's score for predicting that name.
 
+The heads come from a real trained model. None were added or edited.
+
 You can't run the model. Work from the weights, using Python and NumPy.
 
 # Files
