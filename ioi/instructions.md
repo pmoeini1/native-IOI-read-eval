@@ -27,6 +27,8 @@ These are in your working directory.
 
 Vectors are rows, so a head's value for a token vector `x` is `x @ W_V[head]`, and what it writes is that value `@ W_O[head]`. LayerNorm's learned weights are already folded into these matrices. Biases and MLP weights are not included.
 
+Be careful with attention. In the real model, the vector at the last word changes a lot before it reaches the later layers, and that changed version is not included here. Attention patterns you compute from these files may be wrong for later heads.
+
 # Running code
 
 Each script starts fresh. Variables from earlier scripts are gone, so load the files again every time, and print anything you want to see. Load the weights like this, or every use of an array will read it from disk again:
@@ -43,4 +45,4 @@ You have {turn_limit} turns. Each reply you send is one turn, whether or not it 
 
 # Scoring
 
-You gain a point for each name mover you submit and lose a point for each head that is not one. The total can't go below zero.
+You gain 1 point for each name mover you submit and lose 1/4 point for each head that is not one. The total can't go below zero. Submitting no heads scores zero, and so does submitting all of them.
