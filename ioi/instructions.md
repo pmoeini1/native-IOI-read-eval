@@ -2,7 +2,7 @@
 
 You have the weights of attention heads from a small GPT-2-style language model. Find every **name mover** head.
 
-Given "When Mary and John went to the store, John gave a drink to", the model predicts " Mary". Name movers are the heads that finish this job: from the last word, they look back at the name that belongs next, and they directly raise the model's score for predicting that name.
+Given "While Rachel and Peter were cleaning the garage, Peter passed a hammer to", the model predicts " Rachel". Name movers are the heads that finish this job: from the last word, they look back at the name that belongs next, and they directly raise the model's score for predicting that name.
 
 You can't run the model. Work from the weights, using Python and NumPy.
 
